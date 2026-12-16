@@ -1,0 +1,63 @@
+# ---------------------------------------------------------------------------
+# public_html/.htaccess for a Laravel app on cPanel (layout A or B)
+#
+# Laravel's stock public/.htaccess plus:
+#   * an optional "force HTTPS" block (proxy/Cloudflare aware)
+#   * blocking of dotfiles (.env, .git, ...) except /.well-known/, which
+#     cPanel AutoSSL / Let's Encrypt domain validation needs
+#   * blocking of files that should never be served from a web root
+#
+# If cPanel's MultiPHP Manager has added a block to this file that starts
+# with "# php -- BEGIN cPanel" and ends with "# php -- END cPanel", keep
+# that block exactly as it is (below this one is fine).
+#
+# deploy.sh never overwrites public_html/.htaccess (it is excluded by default).
+# ---------------------------------------------------------------------------
+
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    # Some hosts disable FollowSymLinks. If the storage symlink returns 403
+    # or images under /storage are missing, try uncommenting this line.
+    # If it causes a 500 error, your host does not allow it; remove it again.
+    # Options +SymLinksIfOwnerMatch
+
+    RewriteEngine On
+
+    # --- Force HTTPS (optional) ---------------------------------------------
+    # Uncomment once an SSL certificate is installed (cPanel > SSL/TLS Status).
+    # The X-Forwarded-Proto line prevents redirect loops behind Cloudflare or
+    # another proxy that terminates SSL.
+    # RewriteCond %{HTTPS} !=on
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # --- Block dotfiles and dot-directories, except /.well-known/ -----------
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Deny files that must never be downloadable, even if one is uploaded here
+# by mistake (Apache 2.4 / LiteSpeed syntax).
+<FilesMatch "(^\.|^composer\.(json|lock)$|^package(-lock)?\.json$|\.(sql|sqlite|log|bak|env)$)">
+    Require all denied
+</FilesMatch>

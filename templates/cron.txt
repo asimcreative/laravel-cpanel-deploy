@@ -1,0 +1,43 @@
+# Cron lines for a Laravel app on cPanel shared hosting
+# =====================================================
+#
+# Add these in cPanel > Cron Jobs. The UI asks for the schedule fields and the
+# "Command" separately; for "every minute" choose "Once Per Minute (* * * * *)"
+# from Common Settings and paste only the command part.
+#
+# Replace USERNAME with your cPanel username and the PHP path with the PHP
+# binary that matches your site's PHP version (see docs/06-php-version-and-composer.md).
+# Typical paths on cPanel servers:
+#   /usr/local/bin/php                      (the server's default CLI PHP)
+#   /opt/cpanel/ea-php83/root/usr/bin/php   (EasyApache 4, a specific version)
+#   /opt/alt/php83/usr/bin/php              (CloudLinux alt-php, a specific version)
+# Check which exist with:  ls /opt/cpanel/ /opt/alt/ 2>/dev/null
+#
+# cPanel emails any output a cron job prints to the "Cron Email" address.
+# The ">> /dev/null 2>&1" suffix keeps your inbox quiet; remove it while
+# you are testing.
+
+# 1) Laravel scheduler (required if you use Schedule:: in routes/console.php)
+* * * * * cd /home/USERNAME/laravel-app && /usr/local/bin/php artisan schedule:run >> /dev/null 2>&1
+
+# 2) Queue worker without a daemon (if QUEUE_CONNECTION is not "sync")
+#    Starts every minute, processes everything waiting, exits when the queue
+#    is empty or after 55 seconds, so runs never pile up.
+* * * * * cd /home/USERNAME/laravel-app && /usr/local/bin/php artisan queue:work --stop-when-empty --max-time=55 --tries=3 >> /dev/null 2>&1
+
+#    Same, guarded by flock so two workers can never overlap (flock is part
+#    of util-linux and is present on most Linux servers; check: which flock).
+# * * * * * cd /home/USERNAME/laravel-app && /usr/bin/flock -n storage/framework/queue-worker.lock /usr/local/bin/php artisan queue:work --stop-when-empty --max-time=55 --tries=3 >> /dev/null 2>&1
+
+#    Alternative: let the scheduler start the worker instead of a second cron
+#    line. Put this in routes/console.php and keep only line 1 above:
+#
+#    use Illuminate\Support\Facades\Schedule;
+#
+#    Schedule::command('queue:work --stop-when-empty --max-time=55 --tries=3')
+#        ->everyMinute()
+#        ->withoutOverlapping()
+#        ->runInBackground();
+
+# 3) Optional: log scheduler output while debugging (then switch back)
+# * * * * * cd /home/USERNAME/laravel-app && /usr/local/bin/php artisan schedule:run >> /home/USERNAME/laravel-app/storage/logs/cron.log 2>&1

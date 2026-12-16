@@ -1,0 +1,28 @@
+---
+# .cpanel.yml - deployment tasks for cPanel's "Git Version Control" feature.
+#
+# How it works: cPanel clones your repository to a path you choose (for
+# example /home/USERNAME/repositories/my-app). When you click
+# "Deploy HEAD Commit" in Git Version Control (or push to that cPanel
+# repository), cPanel runs the tasks below, in order, from the repository
+# directory. Requirements: this file must be committed at the top level of
+# the repository and the working tree on the server must be clean.
+#
+# Replace USERNAME with your cPanel username. Use absolute paths: the tasks
+# do not run in your interactive shell, so do not rely on aliases or a PATH
+# you set in ~/.bashrc.
+#
+# What these tasks do:
+#   1. copy the code into ~/laravel-app, without .git, .env, vendor/ or the
+#      runtime parts of storage/ (so logs, sessions and uploads survive)
+#   2. run deploy.sh with --no-pull, because cPanel already updated the code
+#
+# If /usr/bin/rsync does not exist on your server, see the cp alternative in
+# docs/09-git-version-control.md.
+
+deployment:
+  tasks:
+    - export APP_DIR=/home/USERNAME/laravel-app
+    - /bin/mkdir -p $APP_DIR
+    - /usr/bin/rsync -a --exclude=.git --exclude=.env --exclude=/vendor --exclude=/node_modules --exclude=/storage/app --exclude=/storage/framework --exclude=/storage/logs --exclude=/bootstrap/cache/*.php ./ $APP_DIR/
+    - /bin/bash /home/USERNAME/laravel-cpanel-deploy/scripts/deploy.sh --config /home/USERNAME/deploy.conf --no-pull
