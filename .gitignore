@@ -1,0 +1,10 @@
+# Local configuration (ship only deploy.conf.example)
+deploy.conf
+*.log
+
+# Tooling
+node_modules/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
