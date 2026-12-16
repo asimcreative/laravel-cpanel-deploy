@@ -84,8 +84,11 @@ QUEUE_RESTART=yes
 SYNC_METHOD=auto
 
 # no (default): only add and overwrite files.
-# yes with rsync: delete files in PUBLIC_HTML that are not in public/
-#   (excluded names below are always protected).
+# yes with rsync: delete files in PUBLIC_HTML that are not in public/, but
+#   only inside the top-level entries public/ also has (build/, css/, ...).
+#   Excluded names below and every other top-level file or folder in
+#   PUBLIC_HTML (addon-domain or subdomain folders, other apps, verification
+#   files) are always protected.
 # yes with cp: replace each copied top-level directory (build/, css/, ...)
 #   as a whole, so old hashed assets do not pile up.
 SYNC_DELETE=no

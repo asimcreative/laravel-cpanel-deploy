@@ -132,5 +132,7 @@ Copy `scripts/deploy.sh` to the server, create `deploy.conf` with
 `deploy.sh` copies `public/` over `public_html` but never touches the names
 listed in `PUBLIC_SYNC_EXCLUDE` (`index.php`, `.htaccess`, `storage`,
 `.well-known`, `cgi-bin`, `.user.ini`, `php.ini`, `error_log`, `hot`). Other
-files that exist only in `public_html` are left alone unless you enable
-`SYNC_DELETE`.
+files that exist only in `public_html` are left alone. With `SYNC_DELETE=yes`,
+stale files are removed only inside the folders that `public/` also has (such
+as `build/`); top-level files and folders that `public/` does not have, such
+as addon-domain or subdomain folders, are never deleted.

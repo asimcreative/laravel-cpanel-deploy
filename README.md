@@ -7,7 +7,8 @@ outside `public_html`, only `public/` exposed, one command per release.**
 ![Laravel 11 | 12 | 13](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20?logo=laravel&logoColor=white)
 ![Bash 4.2+](https://img.shields.io/badge/bash-4.2%2B-4EAA25?logo=gnubash&logoColor=white)
 ![cPanel](https://img.shields.io/badge/cPanel-shared%20hosting-FF6C2C?logo=cpanel&logoColor=white)
-![Tests: bats](https://img.shields.io/badge/tests-bats-brightgreen)
+
+Run the tests with `npx bats tests/` (see [Running the tests](#running-the-tests)).
 
 Shared hosting is still where a lot of Laravel apps live: client sites,
 small businesses, side projects. Most tutorials for it upload the whole
@@ -193,7 +194,7 @@ over the file. `~` and `$HOME` are expanded in path settings.
 | `CACHE_COMMANDS` | `config:cache route:cache view:cache event:cache` | Artisan commands to run. |
 | `QUEUE_RESTART` | `yes` | Run `queue:restart`. |
 | `SYNC_METHOD` | `auto` | `auto`, `rsync` or `cp`. |
-| `SYNC_DELETE` | `no` | rsync: `--delete` (excluded names protected). cp: replace copied directories whole. |
+| `SYNC_DELETE` | `no` | rsync: `--delete`, but only inside entries that `public/` also has; excluded names and every other top-level file or folder in `public_html` (addon-domain and subdomain folders, other apps) are protected. cp: replace copied directories whole. |
 | `PUBLIC_SYNC_EXCLUDE` | `index.php .htaccess storage hot .user.ini php.ini .well-known cgi-bin error_log` | Top-level names in `public_html` never overwritten or deleted. |
 | `LOG_FILE` | (empty) | Also append output to this file. |
 

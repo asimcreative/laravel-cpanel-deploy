@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-16
+
+### Fixed
+
+- `SYNC_DELETE=yes` with rsync could delete top-level folders in
+  `public_html` that `public/` does not have, such as addon-domain or
+  subdomain document roots. Every such top-level entry is now passed to
+  rsync as an exclude, so `--delete` only prunes stale files inside the
+  folders `public/` ships. Covered by new bats tests.
+
+### Changed
+
+- README: the static "tests: bats" badge is replaced by a plain line on how
+  to run the tests. `SYNC_DELETE` documentation updated in the README,
+  `deploy.conf.example` and chapter 2.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
