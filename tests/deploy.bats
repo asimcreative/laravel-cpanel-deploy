@@ -79,7 +79,7 @@ planned() { printf '%s\n' "$output" | sed -n 's/^    \[dry-run\] \$ //p'; }
 @test "--version" {
     run bash "$SCRIPT" --version
     [ "$status" -eq 0 ]
-    [ "$output" = "deploy.sh 1.0.0" ]
+    [ "$output" = "deploy.sh 1.0.1" ]
 }
 
 @test "unknown argument exits 2" {
@@ -234,6 +234,25 @@ $PHP artisan queue:restart"
     run deploy --dry-run
     [ "$status" -eq 0 ]
     planned | grep -qx "rsync -a --exclude=/index.php --exclude=/.htaccess --exclude=/storage --exclude=/hot --exclude=/.user.ini --exclude=/php.ini --exclude=/.well-known --exclude=/cgi-bin --exclude=/error_log --delete $APP/public/ $PUB/"
+}
+
+@test "rsync --delete protects top-level entries that public/ does not have" {
+    mkdir -p "$PUB/shop.example.com" "$PUB/blog"
+    echo "addon site" >"$PUB/shop.example.com/index.php"
+    echo "verify" >"$PUB/google123.html"
+    write_config "SYNC_METHOD=rsync" "SYNC_DELETE=yes"
+    run deploy --dry-run
+    [ "$status" -eq 0 ]
+    planned | grep -qx "rsync -a --exclude=/index.php --exclude=/.htaccess --exclude=/storage --exclude=/hot --exclude=/.user.ini --exclude=/php.ini --exclude=/.well-known --exclude=/cgi-bin --exclude=/error_log --exclude=/blog --exclude=/google123.html --exclude=/shop.example.com --delete $APP/public/ $PUB/"
+    [[ "$output" == *"SYNC_DELETE: protecting 3 top-level entries"* ]]
+}
+
+@test "rsync without SYNC_DELETE adds no extra excludes" {
+    mkdir -p "$PUB/shop.example.com"
+    write_config "SYNC_METHOD=rsync"
+    run deploy --dry-run
+    [ "$status" -eq 0 ]
+    planned | grep -qx "rsync -a --exclude=/index.php --exclude=/.htaccess --exclude=/storage --exclude=/hot --exclude=/.user.ini --exclude=/php.ini --exclude=/.well-known --exclude=/cgi-bin --exclude=/error_log $APP/public/ $PUB/"
 }
 
 @test "dry run still works when APP_DIR does not exist; a real run refuses" {

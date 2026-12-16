@@ -12,7 +12,7 @@
 
 set -Eeuo pipefail
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 PROG="deploy.sh"
 
 EXIT_OK=0
@@ -499,7 +499,31 @@ step_sync_public() {
         local -a args=(-a)
         local e
         for e in ${EXCLUDES[@]+"${EXCLUDES[@]}"}; do args+=("--exclude=/$e"); done
-        if is_yes "$SYNC_DELETE"; then args+=(--delete); fi
+        if is_yes "$SYNC_DELETE"; then
+            # Never delete top-level entries that public/ does not have:
+            # PUBLIC_HTML often also holds addon-domain or subdomain folders,
+            # other apps and verification files. --delete then only prunes
+            # stale files inside the folders public/ ships (build/, css/, ...).
+            local -a keep=()
+            local d n
+            if [[ -d "$dst" ]]; then
+                local old_shopt
+                old_shopt=$(shopt -p dotglob nullglob || true)
+                shopt -s dotglob nullglob
+                for d in "$dst"/*; do
+                    n=${d##*/}
+                    is_excluded "$n" && continue
+                    [[ -e "$src/$n" ]] && continue
+                    keep+=("$n")
+                done
+                eval "$old_shopt"
+            fi
+            if [[ ${#keep[@]} -gt 0 ]]; then
+                say "    SYNC_DELETE: protecting ${#keep[@]} top-level entries of $dst that public/ does not have: ${keep[*]}"
+                for n in "${keep[@]}"; do args+=("--exclude=/$n"); done
+            fi
+            args+=(--delete)
+        fi
         run rsync "${args[@]}" "$src/" "$dst/"
         return 0
     fi
