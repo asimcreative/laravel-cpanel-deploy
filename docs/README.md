@@ -1,8 +1,6 @@
 # Deploying Laravel to cPanel shared hosting
 
-A step-by-step guide for Laravel 11, 12 and 13 on typical cPanel shared
-hosting. Read the chapters in order the first time; later, jump to the one
-you need.
+A step-by-step guide for Laravel 11, 12 and 13 on typical cPanel shared hosting. Read the chapters in order the first time; later, jump to the one you need.
 
 | # | Chapter | What it covers |
 |---|---------|----------------|
@@ -19,12 +17,7 @@ you need.
 
 ## Conventions used in this guide
 
-- `USERNAME` is your cPanel username; your home directory is
-  `/home/USERNAME` (on some servers `/home2/USERNAME` or similar; run
-  `echo $HOME` in Terminal to check).
-- `~/laravel-app` is where the Laravel project lives. Any name works, as long
-  as it is **outside** `public_html`.
+- `USERNAME` is your cPanel username; your home directory is `/home/USERNAME` (on some servers `/home2/USERNAME` or similar; run `echo $HOME` in Terminal to check).
+- `~/laravel-app` is where the Laravel project lives. Any name works, as long as it is **outside** `public_html`.
 - `example.com` is your domain.
-- Commands shown with `$` are run over SSH or in cPanel's **Terminal**
-  (cPanel > Advanced > Terminal). Not every host enables SSH or Terminal; each
-  chapter says what to do without them.
+- Commands shown with `$` are run over SSH or in cPanel's **Terminal** (cPanel > Advanced > Terminal). Not every host enables SSH or Terminal; each chapter says what to do without them.
