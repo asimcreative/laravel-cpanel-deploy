@@ -1,31 +1,17 @@
 # laravel-cpanel-deploy
 
-**Deploy Laravel 11, 12 and 13 to cPanel shared hosting the right way: code
-outside `public_html`, only `public/` exposed, one command per release.**
+**Deploy Laravel 11, 12 and 13 to cPanel shared hosting the right way: code outside `public_html`, only `public/` exposed, one command per release.**
 
-[![CI](https://github.com/asimcreative/laravel-cpanel-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-cpanel-deploy/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/asimcreative/laravel-cpanel-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-cpanel-deploy/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Laravel 11 | 12 | 13](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20?logo=laravel&logoColor=white)
 ![Bash 4.2+](https://img.shields.io/badge/bash-4.2%2B-4EAA25?logo=gnubash&logoColor=white)
 ![cPanel](https://img.shields.io/badge/cPanel-shared%20hosting-FF6C2C?logo=cpanel&logoColor=white)
 
-Shared hosting is still where a lot of Laravel apps live: client sites,
-small businesses, side projects. Most tutorials for it upload the whole
-project into `public_html`, which is one broken rewrite rule away from serving
-your `.env` to the world. This repository is a practical toolkit and guide
-for doing it properly:
+Shared hosting is still where a lot of Laravel apps live: client sites, small businesses, side projects. Most tutorials for it upload the whole project into `public_html`, which is one broken rewrite rule away from serving your `.env` to the world. This repository is a practical toolkit and guide for doing it properly:
 
-- **A step-by-step guide** ([`docs/`](docs/README.md)) for two safe layouts,
-  `.env`, `APP_KEY`, storage links when `symlink()` is disabled, permissions,
-  PHP versions, Composer without SSH, cron-based scheduler and queues,
-  caching, cPanel Git Version Control, and fixes for the errors everyone
-  hits (500 after deploy, 419, mixed content, `/storage` 404s).
-- **`scripts/deploy.sh`**: one command on the server that pulls the code,
-  runs `composer install`, wraps everything in maintenance mode, optionally
-  migrates, rebuilds caches, restarts queue workers and copies `public/`
-  into `public_html`. With `--dry-run`, a lock, and safe failure handling.
-- **Templates**: the adjusted `index.php`, a hardened `.htaccess`, a
-  `.cpanel.yml` for Git Version Control, and ready-to-paste cron lines.
+- **A step-by-step guide** ([`docs/`](docs/README.md)) for two safe layouts, `.env`, `APP_KEY`, storage links when `symlink()` is disabled, permissions, PHP versions, Composer without SSH, cron-based scheduler and queues, caching, cPanel Git Version Control, and fixes for the errors everyone hits (500 after deploy, 419, mixed content, `/storage` 404s).
+- **`scripts/deploy.sh`**: one command on the server that pulls the code, runs `composer install`, wraps everything in maintenance mode, optionally migrates, rebuilds caches, restarts queue workers and copies `public/` into `public_html`. With `--dry-run`, a lock, and safe failure handling.
+- **Templates**: the adjusted `index.php`, a hardened `.htaccess`, a `.cpanel.yml` for Git Version Control, and ready-to-paste cron lines.
 
 ---
 
@@ -54,32 +40,22 @@ Layout A (works everywhere)              Layout B (sub/addon domains)
     └── index.php     paths adjusted
 ```
 
-- **Layout A**: the project lives in `~/laravel-app`; `public_html` gets a
-  copy of `public/` with an `index.php` that points at `../laravel-app`.
-  Works for the primary domain on any cPanel account.
-- **Layout B**: when you create a subdomain or addon domain, set its
-  document root to `laravel-app/public`. Nothing is copied.
+- **Layout A**: the project lives in `~/laravel-app`; `public_html` gets a copy of `public/` with an `index.php` that points at `../laravel-app`. Works for the primary domain on any cPanel account.
+- **Layout B**: when you create a subdomain or addon domain, set its document root to `laravel-app/public`. Nothing is copied.
 
 Details and how to choose: [docs/01-overview-and-layouts.md](docs/01-overview-and-layouts.md).
 
 ## Requirements
 
-- cPanel hosting with PHP 8.2+ (Laravel 11/12) or 8.3+ (Laravel 13) and the
-  usual extensions (see [chapter 6](docs/06-php-version-and-composer.md)).
+- cPanel hosting with PHP 8.2+ (Laravel 11/12) or 8.3+ (Laravel 13) and the usual extensions (see [chapter 6](docs/06-php-version-and-composer.md)).
 - A MySQL/MariaDB database created in cPanel.
-- **For `deploy.sh`**: SSH or cPanel Terminal access, *or* cPanel Git
-  Version Control (which runs it from `.cpanel.yml`), *or* a one-time cron
-  job. `bash` 4.2+, and `git` if you deploy with Git. `rsync` is used when
-  present, otherwise `cp`.
-- **Composer** on the server, or a `composer.phar` in your home directory,
-  or upload `vendor/` yourself (the guide covers all three).
-- **No SSH at all?** The guide still works: every chapter has a File
-  Manager / Cron Jobs route. You just will not use `deploy.sh`.
+- **For `deploy.sh`**: SSH or cPanel Terminal access, *or* cPanel Git Version Control (which runs it from `.cpanel.yml`), *or* a one-time cron job. `bash` 4.2+, and `git` if you deploy with Git. `rsync` is used when present, otherwise `cp`.
+- **Composer** on the server, or a `composer.phar` in your home directory, or upload `vendor/` yourself (the guide covers all three).
+- **No SSH at all?** The guide still works: every chapter has a File Manager / Cron Jobs route. You just will not use `deploy.sh`.
 
 ## Quick start
 
-First deployment, layout A, with SSH (full walkthrough in
-[docs/02-layout-a-public-html.md](docs/02-layout-a-public-html.md)):
+First deployment, layout A, with SSH (full walkthrough in [docs/02-layout-a-public-html.md](docs/02-layout-a-public-html.md)):
 
 ```bash
 # 1. Code outside the web root
@@ -101,8 +77,7 @@ php artisan migrate --force
 php artisan optimize
 ```
 
-Then add the scheduler cron line from [`templates/cron.txt`](templates/cron.txt)
-in cPanel > Cron Jobs.
+Then add the scheduler cron line from [`templates/cron.txt`](templates/cron.txt) in cPanel > Cron Jobs.
 
 **Every deploy after that:**
 
@@ -114,10 +89,7 @@ bash ~/laravel-cpanel-deploy/scripts/deploy.sh --config ~/deploy.conf --dry-run
 bash ~/laravel-cpanel-deploy/scripts/deploy.sh --config ~/deploy.conf --migrate
 ```
 
-> If `php -v` in SSH shows a different version than the one your site uses,
-> use the full path of the right PHP binary everywhere (`PHP_BIN` in
-> `deploy.conf`, cron lines). See
-> [chapter 6](docs/06-php-version-and-composer.md).
+> If `php -v` in SSH shows a different version than the one your site uses, use the full path of the right PHP binary everywhere (`PHP_BIN` in `deploy.conf`, cron lines). See [chapter 6](docs/06-php-version-and-composer.md).
 
 ## deploy.sh usage
 
@@ -143,35 +115,24 @@ deploy.sh [options]
 
 What a deploy does, in order:
 
-1. **Preflight**: `APP_DIR` has `artisan` and `.env`; PHP runs; Composer and
-   `git` are found; `PUBLIC_HTML` exists (layout A). A dry run reports
-   problems as warnings; a real run stops before changing anything.
+1. **Preflight**: `APP_DIR` has `artisan` and `.env`; PHP runs; Composer and `git` are found; `PUBLIC_HTML` exists (layout A). A dry run reports problems as warnings; a real run stops before changing anything.
 2. Creates missing `storage/` and `bootstrap/cache/` directories.
 3. `php artisan down --retry=60 [--secret=...]`
-4. `git fetch` + `git merge --ff-only origin/<branch>` (refuses if tracked
-   files were edited on the server; `GIT_RESET=yes` uses `reset --hard`)
+4. `git fetch` + `git merge --ff-only origin/<branch>` (refuses if tracked files were edited on the server; `GIT_RESET=yes` uses `reset --hard`)
 5. `composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist`
 6. `php artisan migrate --force` (only with `--migrate` / `MIGRATE=yes`)
 7. `php artisan config:cache`, `route:cache`, `view:cache`, `event:cache`
 8. `php artisan queue:restart`
-9. Layout A: copies `public/` into `public_html` with `rsync` (or `cp`),
-   never touching `index.php`, `.htaccess`, `storage`, `.well-known`,
-   `cgi-bin`, `.user.ini`, `php.ini`, `error_log` or `hot`
+9. Layout A: copies `public/` into `public_html` with `rsync` (or `cp`), never touching `index.php`, `.htaccess`, `storage`, `.well-known`, `cgi-bin`, `.user.ini`, `php.ini`, `error_log` or `hot`
 10. `php artisan up`
 
-If any step fails, the script exits with code 1 and **keeps the site in
-maintenance mode**, so visitors never see a half-deployed release (set
-`UP_ON_FAILURE=yes` to change that). On the very first deploy, when
-`vendor/` does not exist yet, maintenance mode is skipped automatically.
+If any step fails, the script exits with code 1 and **keeps the site in maintenance mode**, so visitors never see a half-deployed release (set `UP_ON_FAILURE=yes` to change that). On the very first deploy, when `vendor/` does not exist yet, maintenance mode is skipped automatically.
 
-Exit codes: `0` ok, `1` a step failed, `2` invalid arguments/settings,
-`3` config missing or preflight failed, `4` another deploy is running.
+Exit codes: `0` ok, `1` a step failed, `2` invalid arguments/settings, `3` config missing or preflight failed, `4` another deploy is running.
 
 ## Configuration
 
-`deploy.conf` is `KEY=VALUE` lines, **parsed, never executed**. Copy
-[`deploy.conf.example`](deploy.conf.example) (fully commented). Flags win
-over the file. `~` and `$HOME` are expanded in path settings.
+`deploy.conf` is `KEY=VALUE` lines, **parsed, never executed**. Copy [`deploy.conf.example`](deploy.conf.example) (fully commented). Flags win over the file. `~` and `$HOME` are expanded in path settings.
 
 | Setting | Default | Description |
 |---------|---------|-------------|
@@ -197,9 +158,7 @@ over the file. `~` and `$HOME` are expanded in path settings.
 | `PUBLIC_SYNC_EXCLUDE` | `index.php .htaccess storage hot .user.ini php.ini .well-known cgi-bin error_log` | Top-level names in `public_html` never overwritten or deleted. |
 | `LOG_FILE` | (empty) | Also append output to this file. |
 
-`deploy.conf` contains no secrets except the optional maintenance token;
-database credentials stay in the app's `.env`. Still, keep it `chmod 600`
-and outside the web root.
+`deploy.conf` contains no secrets except the optional maintenance token; database credentials stay in the app's `.env`. Still, keep it `chmod 600` and outside the web root.
 
 ## Examples
 
@@ -268,8 +227,7 @@ Dry run complete.
 
 ## Troubleshooting
 
-Short version; the full list with explanations is in
-[docs/10-troubleshooting.md](docs/10-troubleshooting.md).
+Short version; the full list with explanations is in [docs/10-troubleshooting.md](docs/10-troubleshooting.md).
 
 | Symptom | Usual cause and fix |
 |---------|---------------------|
@@ -284,31 +242,18 @@ Short version; the full list with explanations is in
 
 ## Security notes
 
-- **Nothing but `public/` is web-accessible** in both layouts. Never put the
-  project inside `public_html`; `deploy.sh` refuses an `APP_DIR` inside
-  `PUBLIC_HTML`.
-- **`.env` stays out of Git and out of the web root**, `chmod 600`. The
-  template `.htaccess` also denies dotfiles, as a second layer.
+- **Nothing but `public/` is web-accessible** in both layouts. Never put the project inside `public_html`; `deploy.sh` refuses an `APP_DIR` inside `PUBLIC_HTML`.
+- **`.env` stays out of Git and out of the web root**, `chmod 600`. The template `.htaccess` also denies dotfiles, as a second layer.
 - **`APP_DEBUG=false`** in production.
-- `deploy.sh` never prints secrets: the maintenance bypass token is masked
-  in all output, including dry runs. It holds no database credentials.
-- The config file is parsed, not sourced, so it cannot execute code;
-  unknown keys are reported and ignored.
-- `git merge --ff-only` (the default) refuses to deploy over files that were
-  modified on the server, which also surfaces unexpected changes such as an
-  injected backdoor, instead of silently keeping or merging them.
-- Avoid `777` permissions; on shared servers they let other accounts write
-  to your files (chapter 5).
+- `deploy.sh` never prints secrets: the maintenance bypass token is masked in all output, including dry runs. It holds no database credentials.
+- The config file is parsed, not sourced, so it cannot execute code; unknown keys are reported and ignored.
+- `git merge --ff-only` (the default) refuses to deploy over files that were modified on the server, which also surfaces unexpected changes such as an injected backdoor, instead of silently keeping or merging them.
+- Avoid `777` permissions; on shared servers they let other accounts write to your files (chapter 5).
 - Use a read-only deploy key for private repositories.
 
 ## Running the tests
 
-The tests use [bats](https://github.com/bats-core/bats-core) and a stub
-`php` binary, so no server, PHP or Composer is needed. They cover argument
-and config parsing, layout validation, the exact dry-run plan and step
-order, secret masking, the `cp` copy logic against temporary directories,
-failure handling, the lock, and a real `git` fast-forward against a local
-bare repository.
+The tests use [bats](https://github.com/bats-core/bats-core) and a stub `php` binary, so no server, PHP or Composer is needed. They cover argument and config parsing, layout validation, the exact dry-run plan and step order, secret masking, the `cp` copy logic against temporary directories, failure handling, the lock, and a real `git` fast-forward against a local bare repository.
 
 ```bash
 npx bats tests/      # or: bats tests/
@@ -316,5 +261,4 @@ npx bats tests/      # or: bats tests/
 
 ## License
 
-[MIT](LICENSE) © 2026 Muhammad Asim Saleem ·
-[asimsaleem.dev](https://www.asimsaleem.dev)
+[MIT](LICENSE) © 2026 Muhammad Asim Saleem · [asimsaleem.dev](https://www.asimsaleem.dev)
