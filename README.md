@@ -1,11 +1,16 @@
-# laravel-cpanel-deploy
+# Laravel cPanel Deploy: deploy Laravel to cPanel shared hosting safely
 
-**Deploy Laravel 11, 12 and 13 to cPanel shared hosting the right way: code outside `public_html`, only `public/` exposed, one command per release.**
+Laravel cPanel Deploy is a free, open-source guide and Bash deploy script for developers who host Laravel 11, 12 and 13 on cPanel shared hosting: the code stays outside `public_html`, only `public/` is exposed, and every release is one command. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
 [![CI](https://github.com/asimcreative/laravel-cpanel-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-cpanel-deploy/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Laravel 11 | 12 | 13](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20?logo=laravel&logoColor=white)
 ![Bash 4.2+](https://img.shields.io/badge/bash-4.2%2B-4EAA25?logo=gnubash&logoColor=white)
 ![cPanel](https://img.shields.io/badge/cPanel-shared%20hosting-FF6C2C?logo=cpanel&logoColor=white)
+
+```bash
+git clone https://github.com/asimcreative/laravel-cpanel-deploy.git ~/laravel-cpanel-deploy
+bash ~/laravel-cpanel-deploy/scripts/deploy.sh --help
+```
 
 Shared hosting is still where a lot of Laravel apps live: client sites, small businesses, side projects. Most tutorials for it upload the whole project into `public_html`, which is one broken rewrite rule away from serving your `.env` to the world. This repository is a practical toolkit and guide for doing it properly:
 
@@ -26,6 +31,7 @@ Shared hosting is still where a lot of Laravel apps live: client sites, small bu
 - [Templates](#templates)
 - [Troubleshooting](#troubleshooting)
 - [Security notes](#security-notes)
+- [FAQ](#faq)
 - [Running the tests](#running-the-tests)
 - [License](#license)
 
@@ -250,6 +256,32 @@ Short version; the full list with explanations is in [docs/10-troubleshooting.md
 - `git merge --ff-only` (the default) refuses to deploy over files that were modified on the server, which also surfaces unexpected changes such as an injected backdoor, instead of silently keeping or merging them.
 - Avoid `777` permissions; on shared servers they let other accounts write to your files (chapter 5).
 - Use a read-only deploy key for private repositories.
+
+## FAQ
+
+### Is Laravel cPanel Deploy free?
+
+Yes. It is open source under the MIT License. It is a guide plus a Bash script and templates, not a Composer package: clone the repository on the server (or copy the files you need) and run `scripts/deploy.sh`.
+
+### Which Laravel, PHP and Bash versions does it support?
+
+Laravel 11, 12 and 13, on PHP 8.2+ (Laravel 11 and 12) or PHP 8.3+ (Laravel 13). `deploy.sh` needs `bash` 4.2 or newer; CI runs ShellCheck and the bats tests on the runner's current bash and again on bash 4.2.
+
+### Can I deploy Laravel to cPanel without SSH?
+
+Yes. Every chapter of the guide has a File Manager and Cron Jobs route. `deploy.sh` itself needs SSH or cPanel Terminal, cPanel Git Version Control (through `.cpanel.yml`), or a one-time cron job.
+
+### Should I upload the whole Laravel project into `public_html`?
+
+No. That is one broken rewrite rule away from serving your `.env`. Keep the project outside the web root and expose only `public/`, as in layout A or B; `deploy.sh` refuses an `APP_DIR` inside `PUBLIC_HTML`.
+
+### What happens if a deploy fails halfway?
+
+The script exits with code 1 and keeps the site in maintenance mode, so visitors never see a half-deployed release. Fix the error it shows, then run `php artisan up` (or set `UP_ON_FAILURE=yes` to change that behaviour).
+
+### How do I fix `/storage` images that return 404 on shared hosting?
+
+In layout A the link must be `public_html/storage`. If `symlink()` is disabled for PHP, create the link with `ln -s` or a one-time cron job; [chapter 5](docs/05-storage-link-and-permissions.md) covers hosts that do not follow symlinks at all.
 
 ## Running the tests
 
