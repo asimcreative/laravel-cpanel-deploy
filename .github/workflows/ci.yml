@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: ShellCheck and bats
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install bats and ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y bats shellcheck
+
+      - name: Lint the scripts
+        run: |
+          shellcheck --version
+          shellcheck scripts/deploy.sh tests/stubs/php
+
+      - name: Run the tests
+        run: |
+          bash --version | head -n 1
+          bats tests/
+
+  bash-4-2:
+    # The README says bash 4.2+, the version on older CentOS/CloudLinux
+    # cPanel servers, so run the same tests under bash 4.2 too.
+    name: bats on bash 4.2
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: bash:4.2
+
+    steps:
+      - name: Install bats, git and rsync
+        run: apk add --no-cache bats git rsync coreutils findutils grep
+
+      - uses: actions/checkout@v7
+
+      - name: Run the tests
+        run: |
+          env bash --version | head -n 1
+          bats tests/

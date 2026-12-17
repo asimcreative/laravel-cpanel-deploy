@@ -3,12 +3,11 @@
 **Deploy Laravel 11, 12 and 13 to cPanel shared hosting the right way: code
 outside `public_html`, only `public/` exposed, one command per release.**
 
+[![CI](https://github.com/asimcreative/laravel-cpanel-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-cpanel-deploy/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Laravel 11 | 12 | 13](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20?logo=laravel&logoColor=white)
 ![Bash 4.2+](https://img.shields.io/badge/bash-4.2%2B-4EAA25?logo=gnubash&logoColor=white)
 ![cPanel](https://img.shields.io/badge/cPanel-shared%20hosting-FF6C2C?logo=cpanel&logoColor=white)
-
-Run the tests with `npx bats tests/` (see [Running the tests](#running-the-tests)).
 
 Shared hosting is still where a lot of Laravel apps live: client sites,
 small businesses, side projects. Most tutorials for it upload the whole

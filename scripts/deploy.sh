@@ -147,6 +147,9 @@ is_yes() {
 
 expand_home() {
     local v=$1
+    # The quoted "~" is deliberate: it matches a literal tilde in a config
+    # value, which this function then expands itself.
+    # shellcheck disable=SC2088
     case "$v" in
         "~") v=$HOME ;;
         "~/"*) v="$HOME/${v#"~/"}" ;;
