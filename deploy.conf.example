@@ -7,6 +7,9 @@
 # shell code runs. ~ and $HOME are expanded in path settings only.
 # Command-line flags override these values.
 #
+# Yes/no settings accept yes/no, y/n, true/false, on/off or 1/0 (any case);
+# any other value stops the deploy with exit code 2.
+#
 # This file holds no database passwords: those stay in the app's .env.
 
 # --- Paths -----------------------------------------------------------------

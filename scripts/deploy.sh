@@ -145,6 +145,15 @@ is_yes() {
     esac
 }
 
+# A yes/no setting must be a recognised value: a typo such as MIGRATE=yse
+# must stop the deploy instead of silently meaning "no".
+is_yes_no() {
+    case "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" in
+        "" | 1 | y | yes | true | on | 0 | n | no | false | off) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 expand_home() {
     local v=$1
     # The quoted "~" is deliberate: it matches a literal tilde in a config
@@ -278,6 +287,10 @@ validate() {
     [[ "$GIT_REMOTE" =~ ^[A-Za-z0-9._-]+$ && "$GIT_REMOTE" != -* ]] || invalid "GIT_REMOTE '$GIT_REMOTE'"
     [[ "$MAINTENANCE_RETRY" =~ ^[0-9]+$ ]] || invalid "MAINTENANCE_RETRY must be a number of seconds"
     case "$SYNC_METHOD" in auto | rsync | cp) ;; *) invalid "SYNC_METHOD must be auto, rsync or cp" ;; esac
+    local flag
+    for flag in GIT_PULL GIT_RESET COMPOSER_INSTALL MAINTENANCE UP_ON_FAILURE MIGRATE CACHE QUEUE_RESTART SYNC_DELETE; do
+        is_yes_no "${!flag}" || invalid "$flag must be yes or no (got '${!flag}')"
+    done
     # Split list settings once, without glob expansion.
     read -r -a EXCLUDES <<<"$PUBLIC_SYNC_EXCLUDE"
     read -r -a CACHE_CMDS <<<"$CACHE_COMMANDS"

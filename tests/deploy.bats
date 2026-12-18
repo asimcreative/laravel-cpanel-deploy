@@ -129,6 +129,23 @@ planned() { printf '%s\n' "$output" | sed -n 's/^    \[dry-run\] \$ //p'; }
     [ "$status" -eq 2 ]
 }
 
+@test "yes/no settings with an unknown value are rejected" {
+    write_config "MIGRATE=yse"
+    run deploy --dry-run
+    [ "$status" -eq 2 ]
+    [[ "$output" == *"MIGRATE must be yes or no (got 'yse')"* ]]
+
+    write_config "SYNC_DELETE=maybe"
+    run deploy --dry-run
+    [ "$status" -eq 2 ]
+    [[ "$output" == *"SYNC_DELETE must be yes or no"* ]]
+
+    write_config "MIGRATE=Yes" "GIT_RESET=OFF" "CACHE=1" "QUEUE_RESTART=false" "UP_ON_FAILURE="
+    run deploy --dry-run
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"migrate --force"* ]]
+}
+
 @test "config file is parsed, not executed" {
     write_config 'GIT_BRANCH=$(touch '"$T"'/pwned)' 'NOT_A_SETTING=1'
     run deploy --dry-run
