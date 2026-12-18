@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Yes/no settings (`GIT_PULL`, `GIT_RESET`, `COMPOSER_INSTALL`, `MAINTENANCE`, `UP_ON_FAILURE`, `MIGRATE`, `CACHE`, `QUEUE_RESTART`, `SYNC_DELETE`) with an unrecognised value, such as a typo like `MIGRATE=yse`, now stop the deploy with exit code 2 instead of silently meaning "no". Covered by a new bats test.
+
 ## [1.0.1] - 2026-12-16
 
 ### Fixed
