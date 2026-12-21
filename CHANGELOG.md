@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## [1.0.2] - 2026-12-21
 
 ### Fixed
 
@@ -31,4 +31,6 @@ All notable changes to this project are documented in this file. The format is b
 - Ten-chapter guide in `docs/`: layouts A and B, `.env` and `APP_KEY`, storage links without `symlink()`, permissions, PHP versions and Composer, cron-based scheduler and queues, caching, Git Version Control, and troubleshooting.
 - bats test suite with a stub `php` binary.
 
+[1.0.2]: https://github.com/asimcreative/laravel-cpanel-deploy/releases/tag/v1.0.2
+[1.0.1]: https://github.com/asimcreative/laravel-cpanel-deploy/releases/tag/v1.0.1
 [1.0.0]: https://github.com/asimcreative/laravel-cpanel-deploy/releases/tag/v1.0.0
