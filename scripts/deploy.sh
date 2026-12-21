@@ -12,7 +12,7 @@
 
 set -Eeuo pipefail
 
-VERSION="1.0.1"
+VERSION="1.0.2"
 PROG="deploy.sh"
 
 EXIT_OK=0

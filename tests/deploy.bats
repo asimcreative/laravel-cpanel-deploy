@@ -79,7 +79,7 @@ planned() { printf '%s\n' "$output" | sed -n 's/^    \[dry-run\] \$ //p'; }
 @test "--version" {
     run bash "$SCRIPT" --version
     [ "$status" -eq 0 ]
-    [ "$output" = "deploy.sh 1.0.1" ]
+    [ "$output" = "deploy.sh 1.0.2" ]
 }
 
 @test "unknown argument exits 2" {
