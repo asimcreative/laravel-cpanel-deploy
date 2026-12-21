@@ -171,6 +171,9 @@ expand_home() {
 # Config: KEY=VALUE lines. Parsed, never sourced, so it cannot run code.
 load_config() {
     local file=$1 line key value lineno=0
+    # A quoted value, optionally followed by a comment: "main" # production
+    local double_quoted='^"([^"]*)"([[:space:]]+#.*)?$'
+    local single_quoted="^'([^']*)'([[:space:]]+#.*)?\$"
     [[ -r "$file" ]] || die "$EXIT_CONFIG" "Cannot read config file: $file"
     while IFS= read -r line || [[ -n "$line" ]]; do
         lineno=$((lineno + 1))
@@ -185,12 +188,13 @@ load_config() {
         key=${BASH_REMATCH[1]}
         value=${BASH_REMATCH[2]}
         value=${value%"${value##*[![:space:]]}"}
-        if [[ "$value" =~ ^\"(.*)\"$ ]]; then
+        if [[ "$value" =~ $double_quoted || "$value" =~ $single_quoted ]]; then
             value=${BASH_REMATCH[1]}
-        elif [[ "$value" =~ ^\'(.*)\'$ ]]; then
+        elif [[ "$value" =~ ^\"(.*)\"$ || "$value" =~ ^\'(.*)\'$ ]]; then
             value=${BASH_REMATCH[1]}
         else
             value=${value%%[[:space:]]#*}
+            value=${value%"${value##*[![:space:]]}"}
         fi
         if [[ " ${CONFIG_KEYS//$'\n'/ } " != *" $key "* ]]; then
             warn "Unknown setting '$key' on line $lineno of $file (ignored)"
