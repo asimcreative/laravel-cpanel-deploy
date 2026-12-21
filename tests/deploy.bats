@@ -413,8 +413,40 @@ php artisan up"
     [ -f "$PUB/release.txt" ]
     [[ "$output" == *"release two"* ]]
 
+    # Both of these stop in preflight, before the site goes down.
+    : >"$STUB_LOG"
     echo "hacked" >>"$APP/artisan"
     run deploy --no-composer
-    [ "$status" -eq 1 ]
+    [ "$status" -eq 3 ]
     [[ "$output" == *"Tracked files were modified"* ]]
+    [[ "$output" != *"maintenance mode"* ]]
+    [ "$(grep -c "artisan down" "$STUB_LOG")" -eq 0 ]
+
+    run deploy --no-composer --dry-run
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"Tracked files were modified"*"would stop a real deploy"* ]]
+
+    "${G[@]}" -C "$APP" checkout -q -- artisan
+    "${G[@]}" -C "$APP" checkout -q -b hotfix
+    run deploy --no-composer
+    [ "$status" -eq 3 ]
+    [[ "$output" == *"Checked-out branch is 'hotfix', expected 'main'"* ]]
+    [ "$(grep -c "artisan down" "$STUB_LOG")" -eq 0 ]
+}
+
+@test "SYNC_METHOD=rsync without rsync stops before maintenance mode" {
+    local path="$PATH" tool
+    if command -v rsync >/dev/null; then
+        # A PATH with the tools the script needs, but no rsync.
+        path="$T/bin"
+        mkdir "$path"
+        for tool in bash dirname cat grep tr mkdir rm date; do
+            ln -s "$(command -v "$tool")" "$path/$tool"
+        done
+    fi
+    write_config "SYNC_METHOD=rsync"
+    run env PATH="$path" bash "$SCRIPT" --config "$T/deploy.conf" --no-pull
+    [ "$status" -eq 3 ]
+    [[ "$output" == *"rsync is not installed"* ]]
+    [ "$(grep -c "artisan down" "$STUB_LOG")" -eq 0 ]
 }

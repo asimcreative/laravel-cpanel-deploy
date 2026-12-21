@@ -344,6 +344,19 @@ resolve_composer() {
     return 1
 }
 
+# The checkout must be on the deploy branch and clean. This is checked before
+# maintenance mode, so a deploy that cannot start never takes the site down.
+check_checkout() {
+    local current
+    current=$(git -C "$APP_DIR" symbolic-ref --short -q HEAD || true)
+    if [[ "$current" != "$GIT_BRANCH" ]]; then
+        problem "Checked-out branch is '${current:-none (detached HEAD)}', expected '$GIT_BRANCH'. Run: git checkout $GIT_BRANCH"
+    fi
+    if ! is_yes "$GIT_RESET" && [[ -n "$(git -C "$APP_DIR" status --porcelain --untracked-files=no)" ]]; then
+        problem "Tracked files were modified on the server. Commit/discard them or set GIT_RESET=yes"
+    fi
+}
+
 preflight() {
     step "Preflight checks"
     if [[ ! -d "$APP_DIR" ]]; then
@@ -367,6 +380,8 @@ preflight() {
             problem "git not found; use --no-pull or install code another way"
         elif [[ -d "$APP_DIR" ]] && ! git -C "$APP_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
             problem "$APP_DIR is not a git checkout (use --no-pull, or clone the repository there)"
+        elif [[ -d "$APP_DIR" ]]; then
+            check_checkout
         fi
     fi
 
@@ -387,6 +402,9 @@ preflight() {
             warn "$PUBLIC_HTML/index.php is missing; install templates/index.php there (it is never overwritten)"
         elif ! grep -q 'bootstrap/app.php' "$PUBLIC_HTML/index.php"; then
             warn "$PUBLIC_HTML/index.php does not look like a Laravel front controller"
+        fi
+        if [[ "$SYNC_METHOD" == "rsync" && "${CLI[SYNC]:-}" != "no" ]] && ! command -v rsync >/dev/null 2>&1; then
+            problem "SYNC_METHOD=rsync but rsync is not installed (use SYNC_METHOD=auto or cp)"
         fi
     else
         say "    Layout B: the document root points at $APP_DIR/public (no copy needed)"
@@ -445,14 +463,6 @@ step_git() {
     if [[ $DRY_RUN -eq 0 ]]; then
         git rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
             die "$EXIT_CONFIG" "$APP_DIR is not a git checkout (use --no-pull)"
-        local current
-        current=$(git rev-parse --abbrev-ref HEAD)
-        if [[ "$current" != "$GIT_BRANCH" ]]; then
-            die "$EXIT_FAILED" "Checked-out branch is '$current', expected '$GIT_BRANCH'. Run: git checkout $GIT_BRANCH"
-        fi
-        if ! is_yes "$GIT_RESET" && [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
-            die "$EXIT_FAILED" "Tracked files were modified on the server. Commit/discard them or set GIT_RESET=yes"
-        fi
         say "    before: $(git rev-parse --short HEAD)"
     fi
     run git fetch --prune "$GIT_REMOTE" "$GIT_BRANCH"

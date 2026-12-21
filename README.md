@@ -132,7 +132,7 @@ What a deploy does, in order:
 9. Layout A: copies `public/` into `public_html` with `rsync` (or `cp`), never touching `index.php`, `.htaccess`, `storage`, `.well-known`, `cgi-bin`, `.user.ini`, `php.ini`, `error_log` or `hot`
 10. `php artisan up`
 
-If any step fails, the script exits with code 1 and **keeps the site in maintenance mode**, so visitors never see a half-deployed release (set `UP_ON_FAILURE=yes` to change that). On the very first deploy, when `vendor/` does not exist yet, maintenance mode is skipped automatically.
+If any step fails, the script exits with code 1 and **keeps the site in maintenance mode**, so visitors never see a half-deployed release (set `UP_ON_FAILURE=yes` to change that). Problems that can be seen up front, such as a wrong branch, files modified on the server or a missing `rsync`, stop the deploy in preflight with code 3 while the site is still up. On the very first deploy, when `vendor/` does not exist yet, maintenance mode is skipped automatically.
 
 Exit codes: `0` ok, `1` a step failed, `2` invalid arguments/settings, `3` config missing or preflight failed, `4` another deploy is running.
 

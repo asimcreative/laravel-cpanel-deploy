@@ -41,7 +41,7 @@ Add `--migrate` when the release contains migrations. The dry run prints every c
 Safety features:
 
 - A lock (`storage/framework/deploy.lock`) prevents two deploys running at once (exit code 4).
-- `git merge --ff-only` refuses to deploy if someone edited tracked files on the server, instead of silently overwriting or merging them.
+- `git merge --ff-only` refuses to deploy if someone edited tracked files on the server, instead of silently overwriting or merging them. This and the checked-out branch are checked before maintenance mode, so the site stays up (exit code 3).
 - If any step fails, the script stops with exit code 1 and the site **stays in maintenance mode** so visitors never see a half-updated app. Fix the issue and run `php artisan up` (or rerun the deploy). Set `UP_ON_FAILURE=yes` if you prefer the site to come back up regardless.
 - On the very first deploy, when `vendor/` does not exist yet, maintenance mode is skipped (artisan cannot run without `vendor/`).
 - In layout A, `index.php`, `.htaccess`, `storage`, `.well-known`, `cgi-bin`, `.user.ini`, `php.ini`, `error_log` and `hot` in `public_html` are never overwritten or deleted.
