@@ -146,6 +146,25 @@ planned() { printf '%s\n' "$output" | sed -n 's/^    \[dry-run\] \$ //p'; }
     [[ "$output" == *"migrate --force"* ]]
 }
 
+@test "comments after a config value are ignored, quoted or not" {
+    write_config 'GIT_BRANCH="release" # production' "GIT_REMOTE='upstream'  # not origin" \
+        'MIGRATE=yes   # aligned comment' 'COMPOSER_FLAGS="--no-dev" # "quoted" words'
+    run deploy --dry-run
+    [ "$status" -eq 0 ]
+    planned | grep -qx "git fetch --prune upstream release"
+    planned | grep -qx "$PHP artisan migrate --force"
+    planned | grep -qx "$PHP $APP/composer.phar install --no-dev"
+
+    # A "#" inside quotes, or without a space before it, belongs to the value.
+    write_config 'COMPOSER_FLAGS="--no-dev #x"' 'CACHE_COMMANDS=a#b'
+    run deploy --dry-run
+    [ "$status" -eq 2 ]
+    [[ "$output" == *"CACHE_COMMANDS entry 'a#b'"* ]]
+    write_config 'COMPOSER_FLAGS="--no-dev #x"'
+    run deploy --dry-run
+    planned | grep -qx "$PHP $APP/composer.phar install --no-dev #x"
+}
+
 @test "config file is parsed, not executed" {
     write_config 'GIT_BRANCH=$(touch '"$T"'/pwned)' 'NOT_A_SETTING=1'
     run deploy --dry-run
