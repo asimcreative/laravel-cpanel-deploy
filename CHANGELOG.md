@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file. The format is b
 
 - Yes/no settings (`GIT_PULL`, `GIT_RESET`, `COMPOSER_INSTALL`, `MAINTENANCE`, `UP_ON_FAILURE`, `MIGRATE`, `CACHE`, `QUEUE_RESTART`, `SYNC_DELETE`) with an unrecognised value, such as a typo like `MIGRATE=yse`, now stop the deploy with exit code 2 instead of silently meaning "no". Covered by a new bats test.
 - `deploy.conf`: a comment after a quoted value (`GIT_BRANCH="main" # production`) kept the quotes as part of the value, and two or more spaces before a comment (`MIGRATE=yes   # weekly`) left spaces at the end of it. A checked setting such as `GIT_BRANCH` then stopped the deploy with "invalid setting", and an unchecked one such as `COMPOSER_FLAGS` was passed on wrong.
+- A wrong checked-out branch, tracked files modified on the server, and `SYNC_METHOD=rsync` without `rsync` installed are now found in the preflight checks. They used to stop the deploy after `artisan down`, which left the site in maintenance mode although nothing had been deployed. They exit with code 3 (preflight failed) like the other preflight checks, instead of 1, and `--dry-run` warns about them.
 
 ## [1.0.1] - 2026-12-16
 
